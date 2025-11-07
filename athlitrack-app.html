@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AthliTrack - AI Sports Performance Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0e27; color: #fff; overflow-x: hidden; }
+        .page { display: none; min-height: 100vh; }
+        .page.active { display: block; }
+        .landing-nav, .dashboard-nav { position: fixed; top: 0; width: 100%; background: rgba(10, 14, 39, 0.95); backdrop-filter: blur(10px); padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; z-index: 1000; box-shadow: 0 4px 30px rgba(0, 255, 157, 0.1); }
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #00ff9d, #00b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        .auth-buttons { display: flex; gap: 1rem; }
+        .btn { padding: 0.8rem 2rem; border: none; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; }
+        .btn-login { background: transparent; color: #00ff9d; border: 2px solid #00ff9d; }
+        .btn-login:hover { background: rgba(0, 255, 157, 0.1); transform: translateY(-2px); }
+        .btn-signup { background: linear-gradient(135deg, #00ff9d, #00b8ff); color: #0a0e27; box-shadow: 0 5px 20px rgba(0, 255, 157, 0.4); }
+        .btn-signup:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0, 255, 157, 0.6); }
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8rem 5% 4rem; background: linear-gradient(135deg, #0a0e27 0%, #1a1f4d 50%, #0a0e27 100%); position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; width: 100%; height: 100%; background: radial-gradient(circle at 20% 50%, rgba(0, 255, 157, 0.15) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(0, 184, 255, 0.15) 0%, transparent 50%); animation: pulse 8s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+        .hero-content { position: relative; z-index: 1; max-width: 900px; }
+        .hero h1 { font-size: 4rem; font-weight: 800; margin-bottom: 1rem; background: linear-gradient(135deg, #00ff9d, #00b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: fadeInUp 1s ease-out; }
+        .hero .tagline { font-size: 1.6rem; color: #00ff9d; margin-bottom: 1.5rem; font-weight: 600; }
+        .hero p { font-size: 1.1rem; color: #b0b8d4; margin-bottom: 2rem; line-height: 1.8; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .about-landing { padding: 5rem 5%; background: rgba(26, 31, 77, 0.3); }
+        .about-content { max-width: 1200px; margin: 0 auto; text-align: center; }
+        .about-content h2 { font-size: 2.5rem; margin-bottom: 1.5rem; background: linear-gradient(135deg, #00ff9d, #00b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .about-content p { font-size: 1.1rem; color: #b0b8d4; line-height: 1.8; margin-bottom: 2rem; }
+        .reviews-landing { padding: 5rem 5%; }
+        .reviews-landing h2 { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; background: linear-gradient(135deg, #00ff9d, #00b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .review-card { background: linear-gradient(135deg, rgba(26, 31, 77, 0.6), rgba(10, 14, 39, 0.8)); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 15px; padding: 2rem; transition: all 0.3s; }
+        .review-card:hover { transform: translateY(-5px); border-color: #00ff9d; box-shadow: 0 15px 40px rgba(0, 255, 157, 0.3); }
+        .review-stars { color: #ffd700; font-size: 1.2rem; margin-bottom: 1rem; }
+        .review-text { color: #b0b8d4; line-height: 1.6; margin-bottom: 1.5rem; font-style: italic; }
+        .reviewer { display: flex; align-items: center; gap: 1rem; }
+        .reviewer-avatar { width: 50px; height: 50px; background: linear-gradient(135deg, #00ff9d, #00b8ff); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; color: #0a0e27; }
+        .reviewer-info h4 { color: #00ff9d; margin-bottom: 0.3rem; }
+        .reviewer-info p { color: #7a82a0; font-size: 0.9rem; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: linear-gradient(135deg, rgba(26, 31, 77, 0.95), rgba(10, 14, 39, 0.95)); border: 2px solid #00ff9d; border-radius: 20px; padding: 3rem; max-width: 500px; width: 90%; position: relative; }
+        .close-modal { position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem; color: #00ff9d; cursor: pointer; transition: all 0.3s; }
+        .close-modal:hover { color: #00b8ff; transform: rotate(90deg); }
+        .modal h2 { color: #00ff9d; margin-bottom: 2rem; text-align: center; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: #00ff9d; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 1rem; background: rgba(10, 14, 39, 0.8); border: 1px solid rgba(0, 255, 157, 0.3); border-radius: 10px; color: #fff; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #00ff9d; box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
+        .form-group select option { background: #0a0e27; color: #fff; }
+        .btn-full { width: 100%; padding: 1rem; margin-top: 1rem; }
+        .switch-auth { text-align: center; margin-top: 1.5rem; color: #b0b8d4; }
+        .switch-auth a { color: #00ff9d; cursor: pointer; text-decoration: none; }
+        .switch-auth a:hover { color: #00b8ff; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; transition: all 0.3s; cursor: pointer; }
+        .nav-links a:hover, .nav-links a.active { color: #00ff9d; }
+        .user-menu { display: flex; align-items: center; gap: 1rem; }
+        .user-name { color: #00ff9d; font-weight: 600; }
+        .btn-logout { padding: 0.6rem 1.5rem; background: transparent; color: #ff4d4d; border: 2px solid #ff4d4d; border-radius: 50px; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; font-weight: 600; }
+        .btn-logout:hover { background: rgba(255, 77, 77, 0.1); }
+        .features-page, .dashboard-page, .faq-section { padding: 8rem 5% 4rem; }
+        .page-title { text-align: center; font-size: 3rem; font-weight: 800; margin-bottom: 1rem; background: linear-gradient(135deg, #00ff9d, #00b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .page-subtitle { text-align: center; font-size: 1.2rem; color: #b0b8d4; margin-bottom: 4rem; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; max-width: 1400px; margin: 0 auto; }
+        .feature-card { background: linear-gradient(135deg, rgba(26, 31, 77, 0.6), rgba(10, 14, 39, 0.8)); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 20px; padding: 2.5rem; transition: all 0.3s; cursor: pointer; position: relative; overflow: hidden; }
+        .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(0, 255, 157, 0.1), transparent); opacity: 0; transition: opacity 0.3s; }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-card:hover { transform: translateY(-10px); border-color: #00ff9d; box-shadow: 0 20px 60px rgba(0, 255, 157, 0.3); }
+        .feature-icon { font-size: 3rem; margin-bottom: 1.5rem; display: block; position: relative; }
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 1rem; color: #00ff9d; position: relative; }
+        .feature-card p { color: #b0b8d4; line-height: 1.8; margin-bottom: 1rem; position: relative; }
+        .learn-more { color: #00b8ff; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; position: relative; }
+        .feature-detail { padding: 8rem 5% 4rem; max-width: 1200px; margin: 0 auto; }
+        .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; color: #00ff9d; font-weight: 600; cursor: pointer; margin-bottom: 2rem; transition: all 0.3s; }
+        .back-btn:hover { gap: 1rem; }
+        .feature-header { text-align: center; margin-bottom: 3rem; }
+        .feature-header h1 { font-size: 3rem; color: #00ff9d; margin-bottom: 1rem; }
+        .feature-content { background: linear-gradient(135deg, rgba(26, 31, 77, 0.6), rgba(10, 14, 39, 0.8)); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 20px; padding: 3rem; margin-bottom: 2rem; }
+        .feature-content h3 { color: #00ff9d; margin: 2rem 0 1rem; font-size: 1.5rem; }
+        .feature-content p { color: #b0b8d4; line-height: 1.8; margin-bottom: 1rem; }
+        .feature-content ul { color: #b0b8d4; line-height: 1.8; margin-left: 2rem; }
+        .chart-container { background: rgba(10, 14, 39, 0.8); border-radius: 15px; padding: 2rem; margin: 2rem 0; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+        .stat-card { background: linear-gradient(135deg, rgba(26, 31, 77, 0.6), rgba(10, 14, 39, 0.8)); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 15px; padding: 2rem; transition: all 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); border-color: #00ff9d; box-shadow: 0 15px 40px rgba(0, 255, 157, 0.3); }
+        .stat-card h3 { color: #00ff9d; font-size: 0.9rem; margin-bottom: 1rem; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #00ff9d, #00b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-change { font-size: 0.9rem; color: #4ade80; margin-top: 0.5rem; }
+        .dashboard-tabs { display: flex; gap: 1rem; justify-content: center; margin-bottom: 3rem; flex-wrap: wrap; }
+        .tab-btn { padding: 0.8rem 2rem; background: rgba(26, 31, 77, 0.6); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 50px; color: #fff; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; font-weight: 600; }
+        .tab-btn:hover { border-color: #00ff9d; }
+        .tab-btn.active { background: linear-gradient(135deg, #00ff9d, #00b8ff); color: #0a0e27; border-color: transparent; }
+        .dashboard-view { display: none; }
+        .dashboard-view.active { display: block; }
+        .dashboard-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem; }
+        .chart-card { background: linear-gradient(135deg, rgba(26, 31, 77, 0.6), rgba(10, 14, 39, 0.8)); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 15px; padding: 2rem; }
+        .chart-card h3 { color: #00ff9d; margin-bottom: 1.5rem; }
+        .faq-container { max-width: 1000px; margin: 0 auto; }
+        .faq-item { background: linear-gradient(135deg, rgba(26, 31, 77, 0.6), rgba(10, 14, 39, 0.8)); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 15px; padding: 2rem; margin-bottom: 1.5rem; cursor: pointer; transition: all 0.3s; }
+        .faq-item:hover { border-color: #00ff9d; }
+        .faq-question { display: flex; justify-content: space-between; align-items: center; color: #00ff9d; font-weight: 600; font-size: 1.1rem; }
+        .faq-icon { font-size: 1.5rem; transition: transform 0.3s; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s; color: #b0b8d4; line-height: 1.8; }
+        .faq-item.active .faq-answer { max-height: 500px; margin-top: 1rem; }
+        @media (max-width: 768px) { 
+            .hero h1 { font-size: 2.5rem; } 
+            .nav-links { display: none; } 
+            .dashboard-charts { grid-template-columns: 1fr; }
+            .dashboard-tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landingPage" class="page active">
+        <nav class="landing-nav">
+            <div class="logo" onclick="showPage('landingPage')">AthliTrack</div>
+            <div class="auth-buttons">
+                <button class="btn btn-login" onclick="openLogin()">Login</button>
+                <button class="btn btn-signup" onclick="openSignup()">Sign Up</button>
+            </div>
+        </nav>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Track. Analyze. Improve.</h1>
+                <p class="tagline">Every move counts. Every data matters.</p>
+                <p>AthliTrack uses AI and data analytics to help players and coaches understand performance, predict injuries, and boost results.</p>
+            </div>
+        </section>
+        <section class="about-landing">
+            <div class="about-content">
+                <h2>What is AthliTrack?</h2>
+                <p>AthliTrack is a revolutionary AI-powered sports performance analytics platform designed for athletes, coaches, and sports enthusiasts across India. We combine cutting-edge artificial intelligence with comprehensive data analytics to provide real-time insights into athletic performance.</p>
+                <p>Our platform monitors everything from speed, stamina, and accuracy to fatigue levels and injury risks. Whether you're a cricket player, footballer, badminton athlete, or track runner, AthliTrack adapts to your sport and provides personalized recommendations to help you reach peak performance.</p>
+            </div>
+        </section>
+        <section class="reviews-landing">
+            <h2>What Athletes Say About Us</h2>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"AthliTrack helped me identify my weak points and improve my stamina by 40% in just 3 months. The injury prediction feature is a game-changer!"</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">RK</div>
+                        <div class="reviewer-info">
+                            <h4>Rohan Kumar</h4>
+                            <p>Professional Cricketer</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"As a coach, this platform gives me incredible insights into each player's performance. The team comparison feature saves me hours of analysis."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">PS</div>
+                        <div class="reviewer-info">
+                            <h4>Priya Sharma</h4>
+                            <p>Football Coach</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"The live analytics during matches helped our team make strategic decisions in real-time. We improved our win rate by 35% this season!"</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">AM</div>
+                        <div class="reviewer-info">
+                            <h4>Arjun Mehta</h4>
+                            <p>Badminton Player</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"The AI-generated performance scores are incredibly accurate. It's like having a personal sports scientist available 24/7!"</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">NK</div>
+                        <div class="reviewer-info">
+                            <h4>Neha Kapoor</h4>
+                            <p>Track Athlete</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Welcome Back</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-signup btn-full">Login</button>
+            </form>
+            <div class="switch-auth">
+                Don't have an account? <a onclick="switchToSignup()">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('signupModal')">&times;</span>
+            <h2>Create Account</h2>
+            <form onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Sport</label>
+                    <select id="signupSport" required>
+                        <option value="">Select your sport</option>
+                        <option value="cricket">Cricket</option>
+                        <option value="football">Football</option>
+                        <option value="badminton">Badminton</option>
+                        <option value="athletics">Athletics</option>
+                        <option value="basketball">Basketball</option>
+                        <option value="tennis">Tennis</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+                <button type="submit" class="btn btn-signup btn-full">Sign Up</button>
+            </form>
+            <div class="switch-auth">
+                Already have an account? <a onclick="switchToLogin()">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Page -->
+    <div id="featuresPage" class="page">
+        <nav class="dashboard-nav">
+            <div class="logo" onclick="showPage('featuresPage')">AthliTrack</div>
+            <ul class="nav-links">
+                <li><a onclick="showPage('featuresPage')" class="active">Features</a></li>
+                <li><a onclick="showPage('dashboardPage')">Dashboard</a></li>
+                <li><a onclick="showPage('faqPage')">FAQs</a></li>
+            </ul>
+            <div class="user-menu">
+                <span class="user-name" id="userName">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+        <div class="features-page">
+            <h1 class="page-title">Smart Features for Smarter Training</h1>
+            <p class="page-subtitle">Cutting-edge AI technology to elevate your game</p>
+            <div class="features-grid">
+                <div class="feature-card" onclick="showFeatureDetail('performance')">
+                    <span class="feature-icon">⚡</span>
+                    <h3>Performance Score</h3>
+                    <p>AI-generated player rating that analyzes every aspect of your game, from speed and accuracy to decision-making and stamina.</p>
+                    <span class="learn-more">Learn More →</span>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetail('injury')">
+                    <span class="feature-icon">🛡</span>
+                    <h3>Fatigue & Injury Prediction</h3>
+                    <p>Advanced algorithms monitor your training load and alert you to overtraining risks, helping prevent injuries before they happen.</p>
+                    <span class="learn-more">Learn More →</span>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetail('live')">
+                    <span class="feature-icon">📊</span>
+                    <h3>Live Match Analytics</h3>
+                    <p>Real-time heatmaps, accuracy graphs, and performance stats during matches to make instant tactical adjustments.</p>
+                    <span class="learn-more">Learn More →</span>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetail('reports')">
+                    <span class="feature-icon">📝</span>
+                    <h3>Post-Match Reports</h3>
+                    <p>Automatically generated summaries with detailed insights and personalized training recommendations for continuous improvement.</p>
+                    <span class="learn-more">Learn More →</span>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetail('comparison')">
+                    <span class="feature-icon">🏆</span>
+                    <h3>Team Comparison</h3>
+                    <p>Compare player and team statistics side-by-side to identify strengths, weaknesses, and areas for strategic development.</p>
+                    <span class="learn-more">Learn More →</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Detail Page -->
+    <div id="featureDetailPage" class="page">
+        <nav class="dashboard-nav">
+            <div class="logo" onclick="showPage('featuresPage')">AthliTrack</div>
+            <ul class="nav-links">
+                <li><a onclick="showPage('featuresPage')">Features</a></li>
+                <li><a onclick="showPage('dashboardPage')">Dashboard</a></li>
+                <li><a onclick="showPage('faqPage')">FAQs</a></li>
+            </ul>
+            <div class="user-menu">
+                <span class="user-name" id="userName2">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+        <div class="feature-detail" id="featureDetailContent"></div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <nav class="dashboard-nav">
+            <div class="logo" onclick="showPage('featuresPage')">AthliTrack</div>
+            <ul class="nav-links">
+                <li><a onclick="showPage('featuresPage')">Features</a></li>
+                <li><a onclick="showPage('dashboardPage')" class="active">Dashboard</a></li>
+                <li><a onclick="showPage('faqPage')">FAQs</a></li>
+            </ul>
+            <div class="user-menu">
+                <span class="user-name" id="userName3">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+        <div class="dashboard-page">
+            <h1 class="page-title">Your Performance Dashboard</h1>
+            <p class="page-subtitle">Real-time insights and analytics</p>
+            
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="switchDashboardView('overview')">Overview</button>
+                <button class="tab-btn" onclick="switchDashboardView('performance')">Performance</button>
+                <button class="tab-btn" onclick="switchDashboardView('training')">Training Load</button>
+                <button class="tab-btn" onclick="switchDashboardView('health')">Health & Injury</button>
+            </div>
+
+            <!-- Overview Dashboard -->
+            <div id="overviewView" class="dashboard-view active">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>PERFORMANCE SCORE</h3>
+                        <div class="stat-value">94.2</div>
+                        <div class="stat-change">↑ 5.3% from last week</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>MATCHES PLAYED</h3>
+                        <div class="stat-value">48</div>
+                        <div class="stat-change">↑ 8 this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>AVG SPEED (km/h)</h3>
+                        <div class="stat-value">28.5</div>
+                        <div class="stat-change">↑ 2.1 km/h improvement</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>INJURY RISK</h3>
+                        <div class="stat-value" style="background: linear-gradient(135deg, #4ade80, #00ff9d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Low</div>
+                        <div class="stat-change">Optimal training load</div>
+                    </div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h3>Performance Trend (Last 30 Days)</h3>
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Weekly Activity Breakdown</h3>
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Dashboard -->
+            <div id="performanceView" class="dashboard-view">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>ACCURACY RATE</h3>
+                        <div class="stat-value">87.3%</div>
+                        <div class="stat-change">↑ 3.2% improvement</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>REACTION TIME</h3>
+                        <div class="stat-value">0.18s</div>
+                        <div class="stat-change">↓ 0.03s faster</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>ENDURANCE SCORE</h3>
+                        <div class="stat-value">91.5</div>
+                        <div class="stat-change">↑ 4.7 points</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>WIN RATE</h3>
+                        <div class="stat-value">68%</div>
+                        <div class="stat-change">↑ 12% this season</div>
+                    </div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h3>Speed & Stamina Analysis</h3>
+                        <canvas id="speedChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Skill Breakdown</h3>
+                        <canvas id="skillChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Load Dashboard -->
+            <div id="trainingView" class="dashboard-view">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>WEEKLY TRAINING HOURS</h3>
+                        <div class="stat-value">18.5h</div>
+                        <div class="stat-change">↑ 2.5h from last week</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>RECOVERY STATUS</h3>
+                        <div class="stat-value" style="background: linear-gradient(135deg, #4ade80, #00ff9d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Good</div>
+                        <div class="stat-change">92% recovered</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>TRAINING INTENSITY</h3>
+                        <div class="stat-value">7.8</div>
+                        <div class="stat-change">Moderate-High range</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>REST DAYS</h3>
+                        <div class="stat-value">2</div>
+                        <div class="stat-change">Recommended: 2-3</div>
+                    </div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h3>Training Load Distribution</h3>
+                        <canvas id="trainingChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Monthly Training Volume</h3>
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health & Injury Dashboard -->
+            <div id="healthView" class="dashboard-view">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>FATIGUE LEVEL</h3>
+                        <div class="stat-value" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Medium</div>
+                        <div class="stat-change">Monitor closely</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>INJURY RISK SCORE</h3>
+                        <div class="stat-value">2.3</div>
+                        <div class="stat-change" style="color: #4ade80;">Low risk (0-3)</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>MUSCLE SORENESS</h3>
+                        <div class="stat-value">3/10</div>
+                        <div class="stat-change">Mild soreness</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>DAYS INJURY-FREE</h3>
+                        <div class="stat-value">127</div>
+                        <div class="stat-change">↑ Personal best!</div>
+                    </div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h3>Injury Risk Tracking</h3>
+                        <canvas id="injuryChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Body Part Focus</h3>
+                        <canvas id="bodyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Page -->
+    <div id="faqPage" class="page">
+        <nav class="dashboard-nav">
+            <div class="logo" onclick="showPage('featuresPage')">AthliTrack</div>
+            <ul class="nav-links">
+                <li><a onclick="showPage('featuresPage')">Features</a></li>
+                <li><a onclick="showPage('dashboardPage')">Dashboard</a></li>
+                <li><a onclick="showPage('faqPage')" class="active">FAQs</a></li>
+            </ul>
+            <div class="user-menu">
+                <span class="user-name" id="userName4">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+        <div class="faq-section">
+            <h1 class="page-title">Frequently Asked Questions</h1>
+            <p class="page-subtitle">Everything you need to know about AthliTrack</p>
+            <div class="faq-container">
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>How does AthliTrack track my performance?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        AthliTrack uses a combination of wearable sensors, video analysis, and manual input to track your performance. Our AI algorithms process this data to provide comprehensive insights into your speed, stamina, accuracy, and overall performance metrics.
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>What sports does AthliTrack support?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        AthliTrack currently supports cricket, football, badminton, athletics, basketball, tennis, and more. Our platform is continuously expanding to include additional sports based on user demand.
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>How accurate is the injury prediction feature?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Our injury prediction model has been trained on thousands of athlete data points and achieves an accuracy rate of over 85%. It analyzes training load, fatigue levels, and performance patterns to identify potential injury risks before they become serious.
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>Can coaches use AthliTrack for team management?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Yes! AthliTrack offers specialized features for coaches including team comparison tools, individual player analytics, training load management, and customizable reports. Coaches can monitor multiple athletes simultaneously and make data-driven decisions.
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>Is my data secure and private?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Absolutely. We use industry-standard encryption and security protocols to protect your data. Your performance data is private by default and is never shared with third parties without your explicit consent.
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>What equipment do I need to use AthliTrack?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        AthliTrack works with most fitness wearables and sports tracking devices. You can also use our mobile app to manually log your activities. For advanced features like live match analytics, we recommend using compatible smart sensors or camera systems.
+                    </div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>How much does AthliTrack cost?</span>
+                        <span class="faq-icon">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        AthliTrack offers flexible pricing plans starting from ₹499/month for individual athletes. We also have team plans for coaches and academies. A 14-day free trial is available for all new users to explore our features.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let currentUser = null;
+        let charts = {};
+
+        // Modal functions
+        function openLogin() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function openSignup() {
+            document.getElementById('signupModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function switchToSignup() {
+            closeModal('loginModal');
+            openSignup();
+        }
+
+        function switchToLogin() {
+            closeModal('signupModal');
+            openLogin();
+        }
+
+        // Auth handlers
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            currentUser = { email: email, name: email.split('@')[0] };
+            updateUserName(currentUser.name);
+            closeModal('loginModal');
+            showPage('featuresPage');
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const sport = document.getElementById('signupSport').value;
+            currentUser = { name: name, email: email, sport: sport };
+            updateUserName(currentUser.name);
+            closeModal('signupModal');
+            showPage('featuresPage');
+        }
+
+        function updateUserName(name) {
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userName2').textContent = name;
+            document.getElementById('userName3').textContent = name;
+            document.getElementById('userName4').textContent = name;
+        }
+
+        function logout() {
+            currentUser = null;
+            showPage('landingPage');
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update active nav links
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            if (pageId === 'dashboardPage') {
+                setTimeout(() => initCharts(), 100);
+            }
+        }
+
+        // Dashboard view switching
+        function switchDashboardView(viewName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update dashboard views
+            document.querySelectorAll('.dashboard-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewName + 'View').classList.add('active');
+
+            // Initialize charts for the active view
+            setTimeout(() => initViewCharts(viewName), 100);
+        }
+
+        // Feature detail page
+        const featureDetails = {
+            performance: {
+                icon: '⚡',
+                title: 'Performance Score',
+                content: `
+                    <h3>What is Performance Score?</h3>
+                    <p>The Performance Score is a comprehensive AI-generated metric that evaluates your overall athletic performance across multiple dimensions. It takes into account your physical capabilities, technical skills, tactical awareness, and mental resilience.</p>
+                    
+                    <h3>How is it Calculated?</h3>
+                    <p>Our advanced machine learning algorithms analyze:</p>
+                    <ul>
+                        <li>Physical metrics: Speed, stamina, strength, and agility</li>
+                        <li>Technical skills: Accuracy, technique quality, and consistency</li>
+                        <li>Tactical awareness: Decision-making speed and strategic choices</li>
+                        <li>Mental performance: Focus, resilience, and pressure handling</li>
+                    </ul>
+                    
+                    <h3>Benefits</h3>
+                    <p>With Performance Score, you can track your improvement over time, identify areas needing attention, compare yourself with peers, and receive personalized training recommendations to maximize your potential.</p>
+                `
+            },
+            injury: {
+                icon: '🛡',
+                title: 'Fatigue & Injury Prediction',
+                content: `
+                    <h3>Prevent Injuries Before They Happen</h3>
+                    <p>Our injury prediction system uses advanced biomechanical analysis and machine learning to identify potential injury risks up to 2-3 weeks in advance.</p>
+                    
+                    <h3>How It Works</h3>
+                    <p>The system continuously monitors:</p>
+                    <ul>
+                        <li>Training load and intensity patterns</li>
+                        <li>Recovery time and sleep quality</li>
+                        <li>Muscle fatigue and soreness levels</li>
+                        <li>Movement asymmetries and compensations</li>
+                        <li>Historical injury patterns</li>
+                    </ul>
+                    
+                    <h3>Real-Time Alerts</h3>
+                    <p>Receive immediate notifications when your injury risk increases. Our system provides specific recommendations on rest periods, training modifications, and recovery protocols to keep you healthy and performing at your best.</p>
+                `
+            },
+            live: {
+                icon: '📊',
+                title: 'Live Match Analytics',
+                content: `
+                    <h3>Real-Time Performance Insights</h3>
+                    <p>Get instant feedback during matches and training sessions with our live analytics dashboard. Make tactical adjustments on the fly based on real-time data.</p>
+                    
+                    <h3>Features Include</h3>
+                    <ul>
+                        <li>Live performance heatmaps showing movement patterns</li>
+                        <li>Real-time speed and distance tracking</li>
+                        <li>Accuracy and success rate graphs</li>
+                        <li>Fatigue monitoring with early warning alerts</li>
+                        <li>Comparative team statistics</li>
+                    </ul>
+                    
+                    <h3>Competitive Advantage</h3>
+                    <p>Coaches can use live analytics to make strategic substitutions, adjust formations, and exploit opponent weaknesses. Athletes receive instant feedback to optimize their performance during critical moments.</p>
+                `
+            },
+            reports: {
+                icon: '📝',
+                title: 'Post-Match Reports',
+                content: `
+                    <h3>Comprehensive Performance Analysis</h3>
+                    <p>After every match or training session, receive detailed reports that break down your performance into actionable insights.</p>
+                    
+                    <h3>Report Contents</h3>
+                    <ul>
+                        <li>Performance summary with key highlights</li>
+                        <li>Statistical breakdown of all metrics</li>
+                        <li>Strengths and areas for improvement</li>
+                        <li>Comparison with previous performances</li>
+                        <li>Personalized training recommendations</li>
+                        <li>Video highlights and critical moments</li>
+                    </ul>
+                    
+                    <h3>Continuous Improvement</h3>
+                    <p>Track your progress over time with historical data visualization. Our AI identifies patterns and trends to help you understand what training methods work best for you.</p>
+                `
+            },
+            comparison: {
+                icon: '🏆',
+                title: 'Team Comparison',
+                content: `
+                    <h3>Data-Driven Team Management</h3>
+                    <p>Compare player statistics, team dynamics, and performance metrics to make informed decisions about lineups, training focus, and strategic planning.</p>
+                    
+                    <h3>Comparison Features</h3>
+                    <ul>
+                        <li>Side-by-side player performance analysis</li>
+                        <li>Team vs. team statistical comparisons</li>
+                        <li>Position-specific benchmarking</li>
+                        <li>Strength and weakness identification</li>
+                        <li>Chemistry and coordination metrics</li>
+                    </ul>
+                    
+                    <h3>Strategic Insights</h3>
+                    <p>Identify which players work best together, discover tactical vulnerabilities in opponent teams, and optimize your roster for maximum effectiveness. Perfect for coaches managing multiple athletes or teams.</p>
+                `
+            }
+        };
+
+        function showFeatureDetail(featureId) {
+            const detail = featureDetails[featureId];
+            const content = `
+                <div class="back-btn" onclick="showPage('featuresPage')">← Back to Features</div>
+                <div class="feature-header">
+                    <span style="font-size: 4rem;">${detail.icon}</span>
+                    <h1>${detail.title}</h1>
+                </div>
+                <div class="feature-content">
+                    ${detail.content}
+                </div>
+            `;
+            document.getElementById('featureDetailContent').innerHTML = content;
+            showPage('featureDetailPage');
+        }
+
+        // FAQ toggle
+        function toggleFaq(element) {
+            element.classList.toggle('active');
+        }
+
+        // Chart initialization
+        function initCharts() {
+            initViewCharts('overview');
+        }
+
+        function initViewCharts(viewName) {
+            // Destroy existing charts
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            charts = {};
+
+            const chartConfig = {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { labels: { color: '#b0b8d4' } }
+                },
+                scales: {
+                    y: { ticks: { color: '#b0b8d4' }, grid: { color: 'rgba(176, 184, 212, 0.1)' } },
+                    x: { ticks: { color: '#b0b8d4' }, grid: { color: 'rgba(176, 184, 212, 0.1)' } }
+                }
+            };
+
+            if (viewName === 'overview') {
+                const perfCtx = document.getElementById('performanceChart');
+                if (perfCtx) {
+                    charts.performance = new Chart(perfCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                            datasets: [{
+                                label: 'Performance Score',
+                                data: [85, 88, 91, 94],
+                                borderColor: '#00ff9d',
+                                backgroundColor: 'rgba(0, 255, 157, 0.1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: chartConfig
+                    });
+                }
+
+                const actCtx = document.getElementById('activityChart');
+                if (actCtx) {
+                    charts.activity = new Chart(actCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                            datasets: [{
+                                label: 'Activity Minutes',
+                                data: [120, 95, 130, 110, 140, 85, 60],
+                                backgroundColor: 'rgba(0, 255, 157, 0.6)',
+                                borderColor: '#00ff9d',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: chartConfig
+                    });
+                }
+            }
+
+            if (viewName === 'performance') {
+                const speedCtx = document.getElementById('speedChart');
+                if (speedCtx) {
+                    charts.speed = new Chart(speedCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                            datasets: [{
+                                label: 'Speed (km/h)',
+                                data: [24, 25, 26, 27, 28, 28.5],
+                                borderColor: '#00b8ff',
+                                backgroundColor: 'rgba(0, 184, 255, 0.1)',
+                                tension: 0.4
+                            }, {
+                                label: 'Stamina Score',
+                                data: [75, 78, 82, 85, 88, 91],
+                                borderColor: '#00ff9d',
+                                backgroundColor: 'rgba(0, 255, 157, 0.1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: chartConfig
+                    });
+                }
+
+                const skillCtx = document.getElementById('skillChart');
+                if (skillCtx) {
+                    charts.skill = new Chart(skillCtx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Speed', 'Stamina', 'Accuracy', 'Power', 'Agility', 'Technique'],
+                            datasets: [{
+                                label: 'Current Skills',
+                                data: [90, 85, 87, 82, 88, 86],
+                                borderColor: '#00ff9d',
+                                backgroundColor: 'rgba(0, 255, 157, 0.2)',
+                                pointBackgroundColor: '#00ff9d'
+                            }]
+                        },
+                        options: {
+                            ...chartConfig,
+                            scales: {
+                                r: {
+                                    ticks: { color: '#b0b8d4', backdropColor: 'transparent' },
+                                    grid: { color: 'rgba(176, 184, 212, 0.1)' },
+                                    pointLabels: { color: '#b0b8d4' }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            if (viewName === 'training') {
+                const trainCtx = document.getElementById('trainingChart');
+                if (trainCtx) {
+                    charts.training = new Chart(trainCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Cardio', 'Strength', 'Skills', 'Recovery'],
+                            datasets: [{
+                                data: [35, 25, 30, 10],
+                                backgroundColor: ['#00ff9d', '#00b8ff', '#fbbf24', '#a855f7'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            ...chartConfig,
+                            scales: {}
+                        }
+                    });
+                }
+
+                const volCtx = document.getElementById('volumeChart');
+                if (volCtx) {
+                    charts.volume = new Chart(volCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                            datasets: [{
+                                label: 'Training Hours',
+                                data: [16, 17.5, 18, 18.5],
+                                backgroundColor: 'rgba(0, 184, 255, 0.6)',
+                                borderColor: '#00b8ff',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: chartConfig
+                    });
+                }
+            }
+
+            if (viewName === 'health') {
+                const injuryCtx = document.getElementById('injuryChart');
+                if (injuryCtx) {
+                    charts.injury = new Chart(injuryCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                            datasets: [{
+                                label: 'Injury Risk Score',
+                                data: [3.5, 2.8, 2.5, 2.3],
+                                borderColor: '#fbbf24',
+                                backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: chartConfig
+                    });
+                }
+
+                const bodyCtx = document.getElementById('bodyChart');
+                if (bodyCtx) {
+                    charts.body = new Chart(bodyCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Legs', 'Core', 'Arms', 'Back', 'Shoulders'],
+                            datasets: [{
+                                label: 'Training Focus (%)',
+                                data: [40, 25, 15, 12, 8],
+                                backgroundColor: ['#00ff9d', '#00b8ff', '#fbbf24', '#a855f7', '#ec4899'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: chartConfig
+                    });
+                }
+            }
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
